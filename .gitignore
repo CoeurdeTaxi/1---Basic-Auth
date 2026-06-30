@@ -1,0 +1,14 @@
+# Local working files.
+.commit-states/
+.agents/
+.codex/
+HANDOFF.md
+*.md
+
+# Local IDE metadata.
+.idea/
+
+# Node and SQLite runtime artifacts for this coursework.
+node_modules/
+*.db
+*.db-journal
