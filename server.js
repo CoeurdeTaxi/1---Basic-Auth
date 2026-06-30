@@ -1,9 +1,11 @@
 const express = require('express');
 const bcrypt = require('bcrypt');
+const checkAuth = require('./auth');
 const db = require('./db');
 
 const app = express();
 app.locals.db = db;
+app.locals.checkAuth = checkAuth;
 
 app.use(express.json());
 app.use(express.static('public'));
