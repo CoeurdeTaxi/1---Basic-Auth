@@ -16,13 +16,15 @@ document.getElementById('register-form').onsubmit = async e => {
       body: JSON.stringify({ username, password })
     });
 
+    const message = await response.text();
+
     if (response.ok) {
       messageElement.style.color = 'green';
-      messageElement.innerText = 'Inscription reussie !';
+      messageElement.innerText = message || 'Inscription reussie !';
       e.target.reset();
     } else {
       messageElement.style.color = 'red';
-      messageElement.innerText = "Erreur lors de l'inscription.";
+      messageElement.innerText = message || "Erreur lors de l'inscription.";
     }
   } catch (err) {
     messageElement.style.color = 'red';
