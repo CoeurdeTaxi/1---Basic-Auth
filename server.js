@@ -14,6 +14,26 @@ app.get('/bat-computer', checkAuth, (req, res) => {
   res.sendFile(__dirname + '/private/bat-computer.html');
 });
 
+app.get('/api/secrets', checkAuth, (req, res) => {
+  res.json([
+    {
+      name: 'Batarang',
+      desc: 'Arme de jet',
+      icon: 'fa-shuriken'
+    },
+    {
+      name: 'Grappin',
+      desc: 'Lance-grappin pour atteindre les toits de Gotham',
+      icon: 'fa-anchor'
+    },
+    {
+      name: 'Batmobile',
+      desc: 'Vehicule blinde pour les interventions rapides',
+      icon: 'fa-car-side'
+    }
+  ]);
+});
+
 app.post('/register', async (req, res) => {
   const { username, password } = req.body;
   const trimmedUsername = typeof username === 'string' ? username.trim() : '';
