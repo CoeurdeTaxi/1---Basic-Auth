@@ -34,6 +34,13 @@ app.get('/api/secrets', checkAuth, (req, res) => {
   ]);
 });
 
+app.get('/api/me', checkAuth, (req, res) => {
+  res.json({
+    id: req.user.id,
+    username: req.user.username
+  });
+});
+
 app.post('/register', async (req, res) => {
   const { username, password } = req.body;
   const trimmedUsername = typeof username === 'string' ? username.trim() : '';
