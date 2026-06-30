@@ -10,6 +10,10 @@ app.locals.checkAuth = checkAuth;
 app.use(express.json());
 app.use(express.static('public'));
 
+app.get('/bat-computer', checkAuth, (req, res) => {
+  res.sendFile(__dirname + '/private/bat-computer.html');
+});
+
 app.post('/register', async (req, res) => {
   const { username, password } = req.body;
   const trimmedUsername = typeof username === 'string' ? username.trim() : '';
