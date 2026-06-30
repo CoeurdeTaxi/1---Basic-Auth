@@ -41,6 +41,27 @@ app.get('/api/me', checkAuth, (req, res) => {
   });
 });
 
+app.post('/api/reports', checkAuth, (req, res) => {
+  const content = typeof req.body.content === 'string'
+    ? req.body.content.trim()
+    : '';
+
+  if (!content) {
+    return res.status(400).send('Le rapport ne peut pas etre vide.');
+  }
+
+  const insert = db.prepare(
+    'INSERT INTO reports (user_id, content) VALUES (?, ?)'
+  );
+  const result = insert.run(req.user.id, content);
+
+  res.status(201).json({
+    id: result.lastInsertRowid,
+    user_id: req.user.id,
+    content
+  });
+});
+
 app.post('/register', async (req, res) => {
   const { username, password } = req.body;
   const trimmedUsername = typeof username === 'string' ? username.trim() : '';
