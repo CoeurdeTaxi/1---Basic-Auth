@@ -11,9 +11,36 @@
       <section class="auth-panel" aria-labelledby="bat-computer-title">
         <p class="eyebrow">Acces securise</p>
         <h1 id="bat-computer-title">Bat-Ordinateur</h1>
-        <p>Bienvenue dans l'espace prive de la Batcave.</p>
+        <p id="welcome-message" class="form-message" aria-live="polite">
+          Verification de l'identite...
+        </p>
         <a href="/">Retour a l'accueil</a>
       </section>
     </main>
+
+    <script>
+      const messageElement = document.getElementById('welcome-message');
+
+      async function loadCurrentUser() {
+        const response = await fetch('/api/me', {
+          credentials: 'same-origin'
+        });
+
+        if (!response.ok) {
+          messageElement.style.color = 'red';
+          messageElement.innerText = 'Impossible de charger le profil.';
+          return;
+        }
+
+        const user = await response.json();
+        messageElement.style.color = 'green';
+        messageElement.innerText = `Bienvenue, Justicier ${user.username}`;
+      }
+
+      loadCurrentUser().catch(() => {
+        messageElement.style.color = 'red';
+        messageElement.innerText = 'Impossible de charger le profil.';
+      });
+    </script>
   </body>
 </html>
