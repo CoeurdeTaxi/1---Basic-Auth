@@ -119,3 +119,51 @@ button:disabled {
   margin: 4px 0 0;
   font-weight: 700;
 }
+
+.bat-shell {
+  width: min(100%, 960px);
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: 40px 24px;
+}
+
+.bat-header {
+  margin-bottom: 28px;
+}
+
+.bat-header h1 {
+  margin-bottom: 12px;
+}
+
+.secrets-section h2 {
+  margin: 0 0 12px;
+  font-size: 1.2rem;
+  line-height: 1.2;
+}
+
+.secrets-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.secret-card {
+  min-height: 124px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: rgba(17, 24, 39, 0.92);
+}
+
+.secret-card h3 {
+  margin: 0 0 10px;
+  font-size: 1rem;
+  line-height: 1.25;
+}
+
+.secret-card p {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.4;
+}

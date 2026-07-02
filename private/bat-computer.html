@@ -7,8 +7,8 @@
     <link rel="stylesheet" href="/styles.css">
   </head>
   <body>
-    <main class="auth-shell">
-      <section class="auth-panel" aria-labelledby="bat-computer-title">
+    <main class="bat-shell">
+      <section class="bat-header" aria-labelledby="bat-computer-title">
         <p class="eyebrow">Acces securise</p>
         <h1 id="bat-computer-title">Bat-Ordinateur</h1>
         <p id="welcome-message" class="form-message" aria-live="polite">
@@ -16,10 +16,20 @@
         </p>
         <a href="/">Retour a l'accueil</a>
       </section>
+
+      <section class="secrets-section" aria-labelledby="secrets-title">
+        <h2 id="secrets-title">Arsenal</h2>
+        <p id="secrets-message" class="form-message" aria-live="polite">
+          Chargement de l'arsenal...
+        </p>
+        <div id="secrets-grid" class="secrets-grid"></div>
+      </section>
     </main>
 
     <script>
       const messageElement = document.getElementById('welcome-message');
+      const secretsGrid = document.getElementById('secrets-grid');
+      const secretsMessage = document.getElementById('secrets-message');
 
       async function loadCurrentUser() {
         const response = await fetch('/api/me', {
@@ -37,9 +47,47 @@
         messageElement.innerText = `Bienvenue, Justicier ${user.username}`;
       }
 
+      async function loadSecrets() {
+        const response = await fetch('/api/secrets', {
+          credentials: 'same-origin'
+        });
+
+        if (!response.ok) {
+          secretsMessage.style.color = 'red';
+          secretsMessage.innerText = "Impossible de charger l'arsenal.";
+          return;
+        }
+
+        const secrets = await response.json();
+        secretsGrid.innerText = '';
+
+        for (const secret of secrets) {
+          const card = document.createElement('article');
+          card.className = 'secret-card';
+
+          const title = document.createElement('h3');
+          title.innerText = secret.name;
+
+          const description = document.createElement('p');
+          description.innerText = secret.desc;
+
+          card.append(title, description);
+          secretsGrid.appendChild(card);
+        }
+
+        secretsMessage.innerText = secrets.length
+          ? ''
+          : 'Aucun gadget disponible.';
+      }
+
       loadCurrentUser().catch(() => {
         messageElement.style.color = 'red';
         messageElement.innerText = 'Impossible de charger le profil.';
+      });
+
+      loadSecrets().catch(() => {
+        secretsMessage.style.color = 'red';
+        secretsMessage.innerText = "Impossible de charger l'arsenal.";
       });
     </script>
   </body>
