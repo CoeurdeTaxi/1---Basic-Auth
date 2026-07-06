@@ -30,7 +30,6 @@ app.use(
 app.use(express.static('public'));
 
 app.use('/auth', authRouter);
-app.use(authRouter);
 app.use(batcomputerRouter);
 
 const PORT = process.env.PORT || 3000;
