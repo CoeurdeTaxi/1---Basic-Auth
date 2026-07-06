@@ -9,7 +9,7 @@ router.get('/login', (req, res) => {
   res.sendFile(path.join(__dirname, '..', 'views', 'login.html'));
 });
 
-router.post('/login', async (req, res) => {
+router.post('/login', async (req, res, next) => {
   const { username, password } = req.body;
   const trimmedUsername = typeof username === 'string' ? username.trim() : '';
 
@@ -27,7 +27,24 @@ router.post('/login', async (req, res) => {
     return res.status(401).send('Identifiants invalides');
   }
 
-  return res.send('Identifiants valides');
+  return req.session.regenerate((err) => {
+    if (err) {
+      return next(err);
+    }
+
+    req.session.user = {
+      id: user.id,
+      username: user.username
+    };
+
+    return req.session.save((saveErr) => {
+      if (saveErr) {
+        return next(saveErr);
+      }
+
+      return res.redirect('/bat-computer');
+    });
+  });
 });
 
 router.post('/register', async (req, res) => {
