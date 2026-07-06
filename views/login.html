@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Connexion Batcave</title>
+    <link rel="stylesheet" href="/styles.css">
+  </head>
+  <body>
+    <main class="auth-shell">
+      <section class="auth-panel" aria-labelledby="login-title">
+        <p class="eyebrow">Batcave Security</p>
+        <h1 id="login-title">Connexion</h1>
+
+        <form class="auth-form" method="post" action="/auth/login">
+          <label for="username">Nom d'utilisateur</label>
+          <input
+            type="text"
+            id="username"
+            name="username"
+            placeholder="Nom d'utilisateur"
+            autocomplete="username"
+            required
+          >
+
+          <label for="password">Mot de passe</label>
+          <input
+            type="password"
+            id="password"
+            name="password"
+            placeholder="Mot de passe"
+            autocomplete="current-password"
+            required
+          >
+
+          <button type="submit">Entrer</button>
+          <a href="/register.html">Creer un acces</a>
+        </form>
+      </section>
+    </main>
+  </body>
+</html>

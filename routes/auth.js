@@ -1,8 +1,13 @@
 const express = require('express');
 const bcrypt = require('bcrypt');
+const path = require('path');
 const db = require('../config/db');
 
 const router = express.Router();
+
+router.get('/login', (req, res) => {
+  res.sendFile(path.join(__dirname, '..', 'views', 'login.html'));
+});
 
 router.post('/register', async (req, res) => {
   const { username, password } = req.body;
