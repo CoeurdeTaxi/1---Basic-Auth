@@ -1,11 +1,11 @@
 {
   "name": "batcave-security",
   "version": "1.0.0",
-  "description": "TP1 - Systeme de securite de la Batcave avec Basic Auth.",
+  "description": "TP2 - Systeme de badges de la Batcave avec sessions.",
   "main": "server.js",
   "scripts": {
     "start": "node --watch server.js",
-    "check": "node --check server.js && node --check config/db.js && node --check middlewares/basicAuth.js && node --check middlewares/authCheck.js && node --check routes/auth.js && node --check routes/batcomputer.js && node --check public/register.js"
+    "check": "node --check server.js && node --check config/db.js && node --check middlewares/authCheck.js && node --check routes/auth.js && node --check routes/batcomputer.js && node --check public/register.js"
   },
   "keywords": [],
   "author": "",
