@@ -47,6 +47,30 @@ router.post('/login', async (req, res, next) => {
   });
 });
 
+router.get('/logout', (req, res, next) => {
+  const redirectToLogin = () => {
+    res.clearCookie('bat_identity', {
+      path: '/',
+      httpOnly: true,
+      sameSite: 'strict'
+    });
+
+    return res.redirect('/auth/login');
+  };
+
+  if (!req.session) {
+    return redirectToLogin();
+  }
+
+  return req.session.destroy((err) => {
+    if (err) {
+      return next(err);
+    }
+
+    return redirectToLogin();
+  });
+});
+
 router.post('/register', async (req, res) => {
   const { username, password } = req.body;
   const trimmedUsername = typeof username === 'string' ? username.trim() : '';
