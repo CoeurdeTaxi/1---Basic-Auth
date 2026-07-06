@@ -1,3 +1,5 @@
+require('dotenv').config({ quiet: true });
+
 const express = require('express');
 const authRouter = require('./routes/auth');
 const batcomputerRouter = require('./routes/batcomputer');
@@ -11,7 +13,7 @@ app.use('/auth', authRouter);
 app.use(authRouter);
 app.use(batcomputerRouter);
 
-const PORT = 3000;
+const PORT = process.env.PORT || 3000;
 
 app.listen(PORT, () => {
   console.log(`Serveur demarre sur http://localhost:${PORT}`);
