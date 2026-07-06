@@ -1,5 +1,5 @@
 const bcrypt = require('bcrypt');
-const db = require('./db');
+const db = require('../config/db');
 
 const sendAuthRequired = (res, message) => {
   res.setHeader('WWW-Authenticate', 'Basic realm="Administration"');
@@ -37,4 +37,3 @@ const checkAuth = async (req, res, next) => {
 };
 
 module.exports = checkAuth;
-
