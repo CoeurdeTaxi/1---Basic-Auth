@@ -9,6 +9,27 @@ router.get('/login', (req, res) => {
   res.sendFile(path.join(__dirname, '..', 'views', 'login.html'));
 });
 
+router.post('/login', async (req, res) => {
+  const { username, password } = req.body;
+  const trimmedUsername = typeof username === 'string' ? username.trim() : '';
+
+  const user = db
+    .prepare('SELECT * FROM users WHERE username = ?')
+    .get(trimmedUsername);
+
+  if (!user || typeof password !== 'string') {
+    return res.status(401).send('Identifiants invalides');
+  }
+
+  const passwordMatches = await bcrypt.compare(password, user.password_hash);
+
+  if (!passwordMatches) {
+    return res.status(401).send('Identifiants invalides');
+  }
+
+  return res.send('Identifiants valides');
+});
+
 router.post('/register', async (req, res) => {
   const { username, password } = req.body;
   const trimmedUsername = typeof username === 'string' ? username.trim() : '';
