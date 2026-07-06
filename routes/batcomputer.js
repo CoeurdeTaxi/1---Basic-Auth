@@ -1,6 +1,5 @@
 const express = require('express');
 const path = require('path');
-const basicAuth = require('../middlewares/basicAuth');
 const isAuthenticated = require('../middlewares/authCheck');
 const db = require('../config/db');
 
@@ -10,7 +9,7 @@ router.get('/bat-computer', isAuthenticated, (req, res) => {
   res.sendFile(path.join(__dirname, '..', 'views', 'bat-computer.html'));
 });
 
-router.get('/api/secrets', basicAuth, (req, res) => {
+router.get('/api/secrets', isAuthenticated, (req, res) => {
   res.json([
     {
       name: 'Batarang',
@@ -37,7 +36,7 @@ router.get('/api/me', isAuthenticated, (req, res) => {
   });
 });
 
-router.post('/api/reports', basicAuth, (req, res) => {
+router.post('/api/reports', isAuthenticated, (req, res) => {
   const content = typeof req.body.content === 'string'
     ? req.body.content.trim()
     : '';
