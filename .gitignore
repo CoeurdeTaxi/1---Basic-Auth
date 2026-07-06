@@ -4,6 +4,7 @@
 .codex/
 HANDOFF.md
 *.md
+.env
 
 # Local IDE metadata.
 .idea/
