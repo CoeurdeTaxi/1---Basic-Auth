@@ -30,7 +30,7 @@ router.get('/api/secrets', basicAuth, (req, res) => {
   ]);
 });
 
-router.get('/api/me', basicAuth, (req, res) => {
+router.get('/api/me', isAuthenticated, (req, res) => {
   res.json({
     id: req.user.id,
     username: req.user.username

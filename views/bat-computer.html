@@ -37,6 +37,11 @@
         });
 
         if (!response.ok) {
+          if (response.status === 401) {
+            window.location.href = '/auth/login';
+            return;
+          }
+
           messageElement.style.color = 'red';
           messageElement.innerText = 'Impossible de charger le profil.';
           return;
