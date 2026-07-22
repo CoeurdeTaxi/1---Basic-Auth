@@ -32,17 +32,42 @@
       const secretsGrid = document.getElementById('secrets-grid');
       const secretsMessage = document.getElementById('secrets-message');
 
+      async function fetchWithRetry(url, options = {}) {
+        const requestOptions = {
+          credentials: 'same-origin',
+          ...options
+        };
+
+        let response = await fetch(url, requestOptions);
+
+        if (response.status === 401) {
+          console.warn('JWT expire. Tentative de rafraichissement automatique...');
+          const refreshResponse = await fetch('/api/auth/refresh', {
+            method: 'POST',
+            credentials: 'same-origin'
+          });
+
+          if (refreshResponse.ok) {
+            console.log('Nouveau JWT obtenu. Rejeu de la requete initiale.');
+            response = await fetch(url, requestOptions);
+          } else {
+            console.error('Refresh token invalide ou revoque.');
+            window.location.href = '/auth/login';
+            return null;
+          }
+        }
+
+        return response;
+      }
+
       async function loadCurrentUser() {
-        const response = await fetch('/api/me', {
-          credentials: 'same-origin'
-        });
+        const response = await fetchWithRetry('/api/me');
+
+        if (!response) {
+          return;
+        }
 
         if (!response.ok) {
-          if (response.status === 401) {
-            window.location.href = '/auth/login';
-            return;
-          }
-
           messageElement.style.color = 'red';
           messageElement.innerText = 'Impossible de charger le profil.';
           return;
@@ -54,9 +79,11 @@
       }
 
       async function loadSecrets() {
-        const response = await fetch('/api/secrets', {
-          credentials: 'same-origin'
-        });
+        const response = await fetchWithRetry('/api/secrets');
+
+        if (!response) {
+          return;
+        }
 
         if (!response.ok) {
           secretsMessage.style.color = 'red';
