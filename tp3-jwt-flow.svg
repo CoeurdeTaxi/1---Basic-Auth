@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="820" viewBox="0 0 1280 820" role="img" aria-labelledby="title desc">
+  <title id="title">Flux JWT access token et refresh token</title>
+  <desc id="desc">Schema du cycle login, expiration du token, refresh et rejeu automatique de la requete initiale.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="strokeWidth">
+      <path d="M2,2 L10,6 L2,10 Z" fill="#1f2937" />
+    </marker>
+    <style>
+      .bg { fill: #f8fafc; }
+      .panel { fill: #ffffff; stroke: #cbd5e1; stroke-width: 2; rx: 14; }
+      .actor { fill: #e0f2fe; stroke: #0369a1; stroke-width: 2; rx: 10; }
+      .api { fill: #ecfdf5; stroke: #047857; stroke-width: 2; rx: 10; }
+      .db { fill: #fef3c7; stroke: #b45309; stroke-width: 2; rx: 10; }
+      .middleware { fill: #ede9fe; stroke: #6d28d9; stroke-width: 2; rx: 10; }
+      .title { font: 700 30px Arial, sans-serif; fill: #111827; }
+      .subtitle { font: 400 15px Arial, sans-serif; fill: #475569; }
+      .label { font: 700 17px Arial, sans-serif; fill: #111827; }
+      .small { font: 400 14px Arial, sans-serif; fill: #334155; }
+      .step { font: 700 14px Arial, sans-serif; fill: #0f172a; }
+      .arrow { stroke: #1f2937; stroke-width: 2.5; fill: none; marker-end: url(#arrow); }
+      .dash { stroke: #64748b; stroke-width: 2; stroke-dasharray: 7 7; fill: none; marker-end: url(#arrow); }
+      .line { stroke: #cbd5e1; stroke-width: 2; stroke-dasharray: 4 8; }
+      .badge-ok { fill: #dcfce7; stroke: #16a34a; stroke-width: 1.5; rx: 8; }
+      .badge-warn { fill: #fee2e2; stroke: #dc2626; stroke-width: 1.5; rx: 8; }
+    </style>
+  </defs>
+
+  <rect class="bg" width="1280" height="820" />
+  <rect class="panel" x="40" y="36" width="1200" height="748" />
+
+  <text class="title" x="72" y="86">TP3 - Cycle de vie JWT accessToken / refreshToken</text>
+  <text class="subtitle" x="72" y="114">Architecture stateless avec access token court, refresh token opaque stocke en SQLite et retry pattern frontend.</text>
+
+  <rect class="actor" x="70" y="150" width="230" height="70" />
+  <text class="label" x="105" y="180">Navigateur / Frontend</text>
+  <text class="small" x="105" y="202">Cookies httpOnly</text>
+
+  <rect class="middleware" x="380" y="150" width="230" height="70" />
+  <text class="label" x="432" y="180">Middleware</text>
+  <text class="small" x="420" y="202">checkJWT()</text>
+
+  <rect class="api" x="690" y="150" width="230" height="70" />
+  <text class="label" x="756" y="180">API Express</text>
+  <text class="small" x="724" y="202">auth + routes protegees</text>
+
+  <rect class="db" x="1000" y="150" width="190" height="70" />
+  <text class="label" x="1052" y="180">SQLite</text>
+  <text class="small" x="1034" y="202">refresh_tokens</text>
+
+  <line class="line" x1="185" y1="235" x2="185" y2="742" />
+  <line class="line" x1="495" y1="235" x2="495" y2="742" />
+  <line class="line" x1="805" y1="235" x2="805" y2="742" />
+  <line class="line" x1="1095" y1="235" x2="1095" y2="742" />
+
+  <text class="step" x="78" y="270">1. Login</text>
+  <path class="arrow" d="M190 282 H790" />
+  <text class="small" x="315" y="274">POST /auth/login { username, password }</text>
+
+  <path class="arrow" d="M810 314 H1080" />
+  <text class="small" x="860" y="306">INSERT refreshToken + expires_at</text>
+
+  <path class="arrow" d="M790 348 H200" />
+  <text class="small" x="320" y="340">Set-Cookie: token (15s) + refreshToken (7j)</text>
+  <rect class="badge-ok" x="92" y="360" width="185" height="38" />
+  <text class="small" x="108" y="384">Cookies distincts crees</text>
+
+  <text class="step" x="78" y="438">2. Requete protegee</text>
+  <path class="arrow" d="M190 450 H480" />
+  <text class="small" x="245" y="442">GET /api/me avec cookie token</text>
+  <path class="arrow" d="M500 482 H790" />
+  <text class="small" x="555" y="474">jwt.verify(token)</text>
+  <path class="arrow" d="M790 514 H500" />
+  <text class="small" x="562" y="506">req.user = payload</text>
+  <path class="arrow" d="M480 546 H200" />
+  <text class="small" x="245" y="538">200 JSON donnees utilisateur</text>
+
+  <text class="step" x="78" y="604">3. Token expire</text>
+  <path class="dash" d="M190 616 H480" />
+  <text class="small" x="232" y="608">GET /api/secrets avec token expire</text>
+  <path class="dash" d="M500 648 H790" />
+  <text class="small" x="550" y="640">jwt.verify() echoue</text>
+  <path class="dash" d="M790 680 H200" />
+  <text class="small" x="405" y="672">401 Unauthorized</text>
+
+  <rect class="badge-warn" x="78" y="696" width="222" height="38" />
+  <text class="small" x="94" y="720">Le front met la requete en pause</text>
+
+  <text class="step" x="365" y="604">4. Refresh en arriere-plan</text>
+  <path class="arrow" d="M375 616 H790" />
+  <text class="small" x="470" y="608">POST /api/auth/refresh</text>
+  <path class="arrow" d="M810 648 H1080" />
+  <text class="small" x="865" y="640">SELECT refreshToken valide</text>
+  <path class="arrow" d="M1080 680 H810" />
+  <text class="small" x="885" y="672">user_id + expires_at OK</text>
+  <path class="arrow" d="M790 712 H375" />
+  <text class="small" x="478" y="704">Set-Cookie: nouveau token 15s</text>
+
+  <text class="step" x="750" y="604">5. Rejeu transparent</text>
+  <path class="arrow" d="M750 736 H200" />
+  <text class="small" x="345" y="728">fetchWithRetry rejoue la requete initiale</text>
+</svg>
