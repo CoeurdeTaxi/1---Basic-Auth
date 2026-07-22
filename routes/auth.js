@@ -1,26 +1,15 @@
 const express = require('express');
 const bcrypt = require('bcrypt');
 const crypto = require('crypto');
-const jwt = require('jsonwebtoken');
 const path = require('path');
 const db = require('../config/db');
+const {
+  REFRESH_TOKEN_MAX_AGE,
+  setAccessTokenCookie,
+  setRefreshTokenCookie
+} = require('../utils/tokens');
 
 const router = express.Router();
-const ACCESS_TOKEN_MAX_AGE = 15000;
-const REFRESH_TOKEN_MAX_AGE = 7 * 24 * 60 * 60 * 1000;
-const COOKIE_OPTIONS = {
-  httpOnly: true,
-  sameSite: 'strict'
-};
-
-const createAccessToken = user => jwt.sign(
-  {
-    id: user.id,
-    username: user.username
-  },
-  process.env.JWT_SECRET,
-  { expiresIn: '15s' }
-);
 
 router.get('/login', (req, res) => {
   res.sendFile(path.join(__dirname, '..', 'views', 'login.html'));
@@ -44,7 +33,6 @@ router.post('/login', async (req, res) => {
     return res.status(401).send('Identifiants invalides');
   }
 
-  const token = createAccessToken(user);
   const refreshToken = crypto.randomBytes(40).toString('hex');
   const expiresAt = new Date(Date.now() + REFRESH_TOKEN_MAX_AGE).toISOString();
 
@@ -52,15 +40,8 @@ router.post('/login', async (req, res) => {
     'INSERT INTO refresh_tokens (token, user_id, expires_at) VALUES (?, ?, ?)'
   ).run(refreshToken, user.id, expiresAt);
 
-  res.cookie('token', token, {
-    ...COOKIE_OPTIONS,
-    maxAge: ACCESS_TOKEN_MAX_AGE
-  });
-
-  res.cookie('refreshToken', refreshToken, {
-    ...COOKIE_OPTIONS,
-    maxAge: REFRESH_TOKEN_MAX_AGE
-  });
+  setAccessTokenCookie(res, user);
+  setRefreshTokenCookie(res, refreshToken);
 
   return res.redirect('/bat-computer');
 });

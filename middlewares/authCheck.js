@@ -1,22 +1,7 @@
-const jwt = require('jsonwebtoken');
-
-const getCookieValue = (req, name) => {
-  const cookieHeader = req.headers.cookie;
-
-  if (!cookieHeader) {
-    return null;
-  }
-
-  const cookie = cookieHeader
-    .split(';')
-    .find(part => part.trim().startsWith(`${name}=`));
-
-  if (!cookie) {
-    return null;
-  }
-
-  return cookie.trim().slice(name.length + 1);
-};
+const {
+  getCookieValue,
+  verifyAccessToken
+} = require('../utils/tokens');
 
 const rejectUnauthenticated = (req, res, message) => {
   if (req.path.startsWith('/api/')) {
@@ -34,7 +19,7 @@ const checkJWT = (req, res, next) => {
   }
 
   try {
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    const decoded = verifyAccessToken(token);
     req.user = decoded;
     return next();
   } catch (err) {

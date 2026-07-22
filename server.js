@@ -1,6 +1,7 @@
 require('dotenv').config({ quiet: true });
 
 const express = require('express');
+const apiAuthRouter = require('./routes/apiAuth');
 const authRouter = require('./routes/auth');
 const batcomputerRouter = require('./routes/batcomputer');
 
@@ -15,6 +16,7 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(express.static('public'));
 
+app.use('/api/auth', apiAuthRouter);
 app.use('/auth', authRouter);
 app.use(batcomputerRouter);
 
