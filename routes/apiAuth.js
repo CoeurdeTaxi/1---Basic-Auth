@@ -1,6 +1,7 @@
 const express = require('express');
 const db = require('../config/db');
 const {
+  clearAuthCookies,
   getCookieValue,
   setAccessTokenCookie
 } = require('../utils/tokens');
@@ -33,6 +34,18 @@ router.post('/refresh', (req, res) => {
   setAccessTokenCookie(res, user);
 
   return res.json({ message: "Jeton d'acces rafraichi." });
+});
+
+router.post('/logout', (req, res) => {
+  const refreshToken = getCookieValue(req, 'refreshToken');
+
+  if (refreshToken) {
+    db.prepare('DELETE FROM refresh_tokens WHERE token = ?').run(refreshToken);
+  }
+
+  clearAuthCookies(res);
+
+  return res.json({ message: 'Deconnexion et revocation reussies.' });
 });
 
 module.exports = router;

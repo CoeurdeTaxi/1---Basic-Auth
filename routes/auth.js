@@ -5,6 +5,8 @@ const path = require('path');
 const db = require('../config/db');
 const {
   REFRESH_TOKEN_MAX_AGE,
+  clearAuthCookies,
+  getCookieValue,
   setAccessTokenCookie,
   setRefreshTokenCookie
 } = require('../utils/tokens');
@@ -46,28 +48,24 @@ router.post('/login', async (req, res) => {
   return res.redirect('/bat-computer');
 });
 
-router.get('/logout', (req, res, next) => {
-  const redirectToLogin = () => {
-    res.clearCookie('bat_identity', {
-      path: '/',
-      httpOnly: true,
-      sameSite: 'strict'
-    });
+const revokeRefreshToken = req => {
+  const refreshToken = getCookieValue(req, 'refreshToken');
 
-    return res.redirect('/auth/login');
-  };
-
-  if (!req.session) {
-    return redirectToLogin();
+  if (refreshToken) {
+    db.prepare('DELETE FROM refresh_tokens WHERE token = ?').run(refreshToken);
   }
+};
 
-  return req.session.destroy((err) => {
-    if (err) {
-      return next(err);
-    }
+router.get('/logout', (req, res) => {
+  revokeRefreshToken(req);
+  clearAuthCookies(res);
+  return res.redirect('/auth/login');
+});
 
-    return redirectToLogin();
-  });
+router.post('/logout', (req, res) => {
+  revokeRefreshToken(req);
+  clearAuthCookies(res);
+  return res.json({ message: 'Deconnexion reussie.' });
 });
 
 router.post('/register', async (req, res) => {
