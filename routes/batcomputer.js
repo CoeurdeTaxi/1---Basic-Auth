@@ -1,15 +1,15 @@
 const express = require('express');
 const path = require('path');
-const isAuthenticated = require('../middlewares/authCheck');
+const checkJWT = require('../middlewares/authCheck');
 const db = require('../config/db');
 
 const router = express.Router();
 
-router.get('/bat-computer', isAuthenticated, (req, res) => {
+router.get('/bat-computer', checkJWT, (req, res) => {
   res.sendFile(path.join(__dirname, '..', 'views', 'bat-computer.html'));
 });
 
-router.get('/api/secrets', isAuthenticated, (req, res) => {
+router.get('/api/secrets', checkJWT, (req, res) => {
   res.json([
     {
       name: 'Batarang',
@@ -29,14 +29,14 @@ router.get('/api/secrets', isAuthenticated, (req, res) => {
   ]);
 });
 
-router.get('/api/me', isAuthenticated, (req, res) => {
+router.get('/api/me', checkJWT, (req, res) => {
   res.json({
     id: req.user.id,
     username: req.user.username
   });
 });
 
-router.post('/api/reports', isAuthenticated, (req, res) => {
+router.post('/api/reports', checkJWT, (req, res) => {
   const content = typeof req.body.content === 'string'
     ? req.body.content.trim()
     : '';
