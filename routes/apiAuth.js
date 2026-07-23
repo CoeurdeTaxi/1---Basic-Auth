@@ -1,5 +1,7 @@
 const express = require('express');
 const bcrypt = require('bcrypt');
+const { authenticator } = require('@otplib/preset-v11');
+const qrcode = require('qrcode');
 const db = require('../config/db');
 const checkJWT = require('../middlewares/authCheck');
 const {
@@ -10,6 +12,38 @@ const {
 
 const router = express.Router();
 const strongPasswordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z\d]).{12,}$/;
+
+router.post('/setup-2fa', checkJWT, async (req, res) => {
+  const user = db
+    .prepare('SELECT id, username, two_factor_enabled FROM users WHERE id = ?')
+    .get(req.user.id);
+
+  if (!user) {
+    return res.status(401).json({ error: 'Utilisateur introuvable' });
+  }
+
+  if (user.two_factor_enabled === 1) {
+    return res.status(409).json({ error: 'La 2FA est deja activee.' });
+  }
+
+  try {
+    const secret = authenticator.generateSecret();
+    const otpauth = authenticator.keyuri(user.username, 'Batcave', secret);
+
+    db.prepare(
+      'UPDATE users SET two_factor_secret = ?, two_factor_enabled = 0 WHERE id = ?'
+    ).run(secret, user.id);
+
+    const qrCodeImage = await qrcode.toDataURL(otpauth);
+
+    return res.json({
+      qrCode: qrCodeImage,
+      secret
+    });
+  } catch (err) {
+    return res.status(500).json({ error: 'Impossible de generer la 2FA.' });
+  }
+});
 
 router.post('/refresh', (req, res) => {
   const refreshToken = getCookieValue(req, 'refreshToken');
