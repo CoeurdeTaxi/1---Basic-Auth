@@ -5,6 +5,7 @@ const helmet = require('helmet');
 const apiAuthRouter = require('./routes/apiAuth');
 const authRouter = require('./routes/auth');
 const batcomputerRouter = require('./routes/batcomputer');
+const twoFactorRouter = require('./routes/twoFactor');
 
 const app = express();
 const JWT_SECRET = process.env.JWT_SECRET;
@@ -20,6 +21,7 @@ app.use(express.static('public'));
 
 app.use('/api/auth', apiAuthRouter);
 app.use('/auth', authRouter);
+app.use(twoFactorRouter);
 app.use(batcomputerRouter);
 
 const PORT = process.env.PORT || 3000;
