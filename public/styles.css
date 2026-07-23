@@ -231,6 +231,10 @@ button:disabled {
   line-height: 1.2;
 }
 
+.secrets-section + .secrets-section {
+  margin-top: 32px;
+}
+
 .secrets-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));

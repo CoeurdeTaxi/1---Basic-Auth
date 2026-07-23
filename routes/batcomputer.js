@@ -1,8 +1,10 @@
 const express = require('express');
 const path = require('path');
+const { getProvider } = require('../config/oauthProviders');
 const checkJWT = require('../middlewares/authCheck');
 const checkScope = require('../middlewares/scopeCheck');
 const db = require('../config/db');
+const { getCookieValue } = require('../utils/tokens');
 
 const router = express.Router();
 
@@ -60,5 +62,40 @@ router.post('/api/reports', checkJWT, checkScope('computers:admin'), (req, res) 
     content
   });
 });
+
+router.get(
+  '/api/bat-auth/missions',
+  checkJWT,
+  checkScope('computers:read'),
+  async (req, res) => {
+    const batAuthToken = getCookieValue(req, 'batAuthAccessToken');
+
+    if (!batAuthToken) {
+      return res.json([]);
+    }
+
+    const provider = getProvider('bat-auth');
+
+    try {
+      const response = await fetch(provider.resourceEndpoint(), {
+        headers: {
+          Accept: 'application/json',
+          Authorization: `Bearer ${batAuthToken}`
+        }
+      });
+      const data = await response.json();
+
+      if (!response.ok) {
+        return res.status(response.status).json(data);
+      }
+
+      return res.json(data);
+    } catch (err) {
+      return res.status(502).json({
+        error: 'Serveur de ressources Bat-Auth indisponible.'
+      });
+    }
+  }
+);
 
 module.exports = router;

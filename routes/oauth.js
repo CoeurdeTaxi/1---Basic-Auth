@@ -20,6 +20,9 @@ const {
   revokeRefreshTokenFromRequest
 } = require('../services/authSessionService');
 const {
+  setBatAuthAccessTokenCookie
+} = require('../utils/tokens');
+const {
   exchangeCodeForTokens,
   fetchProviderProfile,
   getAuthorizationUrl
@@ -96,6 +99,10 @@ router.get('/callback/:provider', async (req, res) => {
 
     revokeRefreshTokenFromRequest(req);
     issueAuthCookies(res, user);
+
+    if (provider.id === 'bat-auth' && tokens.access_token) {
+      setBatAuthAccessTokenCookie(res, tokens.access_token);
+    }
 
     return res.redirect('/bat-computer');
   } catch (err) {

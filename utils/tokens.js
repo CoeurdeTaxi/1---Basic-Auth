@@ -2,6 +2,7 @@ const jwt = require('jsonwebtoken');
 const { getUserScopes } = require('./scopes');
 
 const ACCESS_TOKEN_MAX_AGE = 15 * 60 * 1000;
+const BAT_AUTH_ACCESS_TOKEN_MAX_AGE = 15 * 60 * 1000;
 const FIRST_FACTOR_TOKEN_MAX_AGE = 5 * 60 * 1000;
 const REFRESH_TOKEN_MAX_AGE = 7 * 24 * 60 * 60 * 1000;
 const COOKIE_OPTIONS = {
@@ -80,10 +81,18 @@ const setRefreshTokenCookie = (res, refreshToken) => {
   });
 };
 
+const setBatAuthAccessTokenCookie = (res, accessToken) => {
+  res.cookie('batAuthAccessToken', accessToken, {
+    ...COOKIE_OPTIONS,
+    maxAge: BAT_AUTH_ACCESS_TOKEN_MAX_AGE
+  });
+};
+
 const clearAuthCookies = res => {
   res.clearCookie('token', COOKIE_OPTIONS);
   res.clearCookie('refreshToken', COOKIE_OPTIONS);
   res.clearCookie('firstFactorToken', COOKIE_OPTIONS);
+  res.clearCookie('batAuthAccessToken', COOKIE_OPTIONS);
 };
 
 const verifyAccessToken = token => jwt.verify(token, process.env.JWT_SECRET);
@@ -91,11 +100,13 @@ const verifyFirstFactorToken = token => jwt.verify(token, process.env.JWT_SECRET
 
 module.exports = {
   ACCESS_TOKEN_MAX_AGE,
+  BAT_AUTH_ACCESS_TOKEN_MAX_AGE,
   FIRST_FACTOR_TOKEN_MAX_AGE,
   REFRESH_TOKEN_MAX_AGE,
   clearAuthCookies,
   getCookieValue,
   setAccessTokenCookie,
+  setBatAuthAccessTokenCookie,
   setFirstFactorCookie,
   setRefreshTokenCookie,
   verifyAccessToken,
