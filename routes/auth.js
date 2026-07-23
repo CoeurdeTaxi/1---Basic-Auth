@@ -1,17 +1,22 @@
 const express = require('express');
 const bcrypt = require('bcrypt');
-const crypto = require('crypto');
 const path = require('path');
 const db = require('../config/db');
 const {
-  REFRESH_TOKEN_MAX_AGE,
   clearAuthCookies,
   getCookieValue,
-  setAccessTokenCookie,
-  setRefreshTokenCookie
+  setFirstFactorCookie
 } = require('../utils/tokens');
 
 const router = express.Router();
+
+const revokeRefreshToken = req => {
+  const refreshToken = getCookieValue(req, 'refreshToken');
+
+  if (refreshToken) {
+    db.prepare('DELETE FROM refresh_tokens WHERE token = ?').run(refreshToken);
+  }
+};
 
 router.get('/login', (req, res) => {
   res.sendFile(path.join(__dirname, '..', 'views', 'login.html'));
@@ -35,26 +40,27 @@ router.post('/login', async (req, res) => {
     return res.status(401).send('Identifiants invalides');
   }
 
-  const refreshToken = crypto.randomBytes(40).toString('hex');
-  const expiresAt = new Date(Date.now() + REFRESH_TOKEN_MAX_AGE).toISOString();
+  revokeRefreshToken(req);
+  clearAuthCookies(res);
 
-  db.prepare(
-    'INSERT INTO refresh_tokens (token, user_id, expires_at) VALUES (?, ?, ?)'
-  ).run(refreshToken, user.id, expiresAt);
+  if (user.two_factor_enabled !== 1 || !user.two_factor_secret) {
+    setFirstFactorCookie(res, user, 'setup-2fa');
 
-  setAccessTokenCookie(res, user);
-  setRefreshTokenCookie(res, refreshToken);
-
-  return res.redirect('/bat-computer');
-});
-
-const revokeRefreshToken = req => {
-  const refreshToken = getCookieValue(req, 'refreshToken');
-
-  if (refreshToken) {
-    db.prepare('DELETE FROM refresh_tokens WHERE token = ?').run(refreshToken);
+    return res.status(403).json({
+      requires2FASetup: true,
+      error: 'Acces refuse. La double authentification est obligatoire.',
+      username: user.username
+    });
   }
-};
+
+  setFirstFactorCookie(res, user, 'login-2fa');
+
+  return res.json({
+    requires2FA: true,
+    message: 'Etape 1 validee. Veuillez fournir votre code a 6 chiffres.',
+    username: user.username
+  });
+});
 
 router.get('/logout', (req, res) => {
   revokeRefreshToken(req);
