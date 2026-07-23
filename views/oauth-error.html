@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Erreur OAuth</title>
+    <link rel="stylesheet" href="/styles.css">
+  </head>
+  <body>
+    <main class="auth-shell">
+      <section class="auth-panel" aria-labelledby="oauth-error-title">
+        <p class="eyebrow">Batcave Security</p>
+        <h1 id="oauth-error-title">Connexion interrompue</h1>
+        <p id="oauth-error-message" class="form-message">
+          Le fournisseur d'identite n'a pas valide la connexion.
+        </p>
+        <a href="/">Retour a l'accueil</a>
+      </section>
+    </main>
+    <script>
+      const params = new URLSearchParams(window.location.search);
+      const message = params.get('message');
+
+      if (message) {
+        document.getElementById('oauth-error-message').innerText = message;
+      }
+    </script>
+  </body>
+</html>

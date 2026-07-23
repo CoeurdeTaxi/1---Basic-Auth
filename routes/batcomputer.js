@@ -34,6 +34,7 @@ router.get('/api/me', checkJWT, checkScope('computers:read'), (req, res) => {
   res.json({
     id: req.user.id,
     username: req.user.username,
+    displayName: req.user.displayName || req.user.username,
     role: req.user.role,
     scopes: req.user.scopes || []
   });

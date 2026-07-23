@@ -15,6 +15,7 @@ const createAccessToken = user => jwt.sign(
   {
     id: user.id,
     username: user.username,
+    displayName: user.display_name || user.displayName || user.username,
     role: user.role || 'USER',
     scopes: getUserScopes(user)
   },

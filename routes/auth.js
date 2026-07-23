@@ -22,6 +22,10 @@ router.get('/login', (req, res) => {
   res.sendFile(path.join(__dirname, '..', 'views', 'login.html'));
 });
 
+router.get('/oauth-error', (req, res) => {
+  res.sendFile(path.join(__dirname, '..', 'views', 'oauth-error.html'));
+});
+
 router.post('/login', async (req, res) => {
   const { username, password } = req.body || {};
   const trimmedUsername = typeof username === 'string' ? username.trim() : '';
