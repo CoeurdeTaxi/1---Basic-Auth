@@ -4,12 +4,34 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Batcave Security</title>
+    <link rel="stylesheet" href="/styles.css">
   </head>
   <body>
-    <main>
-      <h1>Batcave Security</h1>
-      <p>Serveur Express pret pour le TP3 JWT.</p>
-      <a href="/register.html">Creer un acces</a>
+    <main class="auth-shell">
+      <section class="auth-panel" aria-labelledby="home-title">
+        <p class="eyebrow">Batcave Security</p>
+        <h1 id="home-title">Multivers OAuth</h1>
+
+        <div class="oauth-actions" aria-label="Connexions externes">
+          <a class="oauth-button google" href="/api/auth/login/google">
+            Se connecter avec Google
+          </a>
+          <a class="oauth-button github" href="/api/auth/login/github">
+            Se connecter avec GitHub
+          </a>
+          <a class="oauth-button facebook" href="/api/auth/login/facebook">
+            Se connecter avec Facebook
+          </a>
+          <a class="oauth-button bat-auth" href="/api/auth/login/bat-auth">
+            Connexion via Bat-Auth
+          </a>
+        </div>
+
+        <div class="local-actions">
+          <a href="/auth/login">Connexion locale</a>
+          <a href="/register.html">Creer un acces local</a>
+        </div>
+      </section>
     </main>
   </body>
 </html>

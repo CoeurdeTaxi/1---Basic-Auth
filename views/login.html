@@ -37,6 +37,23 @@
           <a href="/register.html">Creer un acces</a>
         </form>
 
+        <div class="auth-separator">ou</div>
+
+        <div class="oauth-actions" aria-label="Connexions externes">
+          <a class="oauth-button google" href="/api/auth/login/google">
+            Se connecter avec Google
+          </a>
+          <a class="oauth-button github" href="/api/auth/login/github">
+            Se connecter avec GitHub
+          </a>
+          <a class="oauth-button facebook" href="/api/auth/login/facebook">
+            Se connecter avec Facebook
+          </a>
+          <a class="oauth-button bat-auth" href="/api/auth/login/bat-auth">
+            Connexion via Bat-Auth
+          </a>
+        </div>
+
         <p id="login-message" class="form-message" aria-live="polite"></p>
 
         <section id="verify-2fa-panel" class="auth-step" hidden>

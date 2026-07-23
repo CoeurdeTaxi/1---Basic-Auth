@@ -44,8 +44,10 @@ async function loadCurrentUser() {
   }
 
   const user = await response.json();
+  const displayName = user.displayName || user.username;
+
   messageElement.style.color = 'green';
-  messageElement.innerText = `Bienvenue, Justicier ${user.username}`;
+  messageElement.innerText = `Bienvenue, Justicier ${displayName}`;
 }
 
 async function loadSecrets() {

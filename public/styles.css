@@ -70,6 +70,70 @@ h1 {
   gap: 12px;
 }
 
+.auth-separator {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 10px;
+  margin: 18px 0;
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.auth-separator::before,
+.auth-separator::after {
+  content: "";
+  height: 1px;
+  background: var(--line);
+}
+
+.oauth-actions,
+.local-actions {
+  display: grid;
+  gap: 10px;
+}
+
+.local-actions {
+  margin-top: 18px;
+}
+
+.oauth-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--text);
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+  background: #0b1020;
+}
+
+.oauth-button:hover {
+  border-color: var(--accent);
+}
+
+.oauth-button.google {
+  border-color: #4285f4;
+}
+
+.oauth-button.github {
+  border-color: #8b949e;
+}
+
+.oauth-button.facebook {
+  border-color: #1877f2;
+}
+
+.oauth-button.bat-auth {
+  border-color: var(--accent);
+}
+
 label {
   color: var(--muted);
   font-size: 0.92rem;
