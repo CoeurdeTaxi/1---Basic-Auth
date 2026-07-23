@@ -1,6 +1,7 @@
 require('dotenv').config({ quiet: true });
 
 const express = require('express');
+const helmet = require('helmet');
 const apiAuthRouter = require('./routes/apiAuth');
 const authRouter = require('./routes/auth');
 const batcomputerRouter = require('./routes/batcomputer');
@@ -12,6 +13,7 @@ if (!JWT_SECRET) {
   throw new Error('JWT_SECRET doit etre defini dans le fichier .env.');
 }
 
+app.use(helmet());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(express.static('public'));
