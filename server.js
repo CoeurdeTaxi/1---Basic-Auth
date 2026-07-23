@@ -2,11 +2,13 @@ require('dotenv').config({ quiet: true });
 
 const express = require('express');
 const session = require('express-session');
+const createSqliteSessionStore = require('./config/sessionStore');
 const authRouter = require('./routes/auth');
 const batcomputerRouter = require('./routes/batcomputer');
 
 const app = express();
 const SESSION_SECRET = process.env.SESSION_SECRET;
+const SqliteSessionStore = createSqliteSessionStore(session);
 
 if (!SESSION_SECRET) {
   throw new Error('SESSION_SECRET doit etre defini dans le fichier .env.');
@@ -20,6 +22,7 @@ app.use(
     secret: SESSION_SECRET,
     resave: false,
     saveUninitialized: false,
+    store: new SqliteSessionStore(),
     cookie: {
       httpOnly: true,
       sameSite: 'strict',
