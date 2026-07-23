@@ -1,11 +1,12 @@
 const jwt = require('jsonwebtoken');
 
-const ACCESS_TOKEN_MAX_AGE = 15000;
+const ACCESS_TOKEN_MAX_AGE = 15 * 60 * 1000;
 const REFRESH_TOKEN_MAX_AGE = 7 * 24 * 60 * 60 * 1000;
 const COOKIE_OPTIONS = {
   path: '/',
   httpOnly: true,
-  sameSite: 'strict'
+  sameSite: 'strict',
+  secure: process.env.NODE_ENV === 'production'
 };
 
 const createAccessToken = user => jwt.sign(
@@ -14,7 +15,7 @@ const createAccessToken = user => jwt.sign(
     username: user.username
   },
   process.env.JWT_SECRET,
-  { expiresIn: '15s' }
+  { expiresIn: '15m' }
 );
 
 const getCookieValue = (req, name) => {
