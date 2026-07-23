@@ -12,6 +12,13 @@ const {
 
 const router = express.Router();
 const strongPasswordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z\d]).{12,}$/;
+const totpCodeRegex = /^\d{6}$/;
+
+const normalizeTotpCode = code => (
+  typeof code === 'string'
+    ? code.trim().replace(/\s/g, '')
+    : ''
+);
 
 router.post('/setup-2fa', checkJWT, async (req, res) => {
   const user = db
@@ -43,6 +50,36 @@ router.post('/setup-2fa', checkJWT, async (req, res) => {
   } catch (err) {
     return res.status(500).json({ error: 'Impossible de generer la 2FA.' });
   }
+});
+
+router.post('/confirm-2fa', checkJWT, (req, res) => {
+  const code = normalizeTotpCode(req.body && req.body.code);
+
+  if (!totpCodeRegex.test(code)) {
+    return res.status(400).json({ error: 'Code 2FA a 6 chiffres requis.' });
+  }
+
+  const user = db
+    .prepare('SELECT id, two_factor_secret FROM users WHERE id = ?')
+    .get(req.user.id);
+
+  if (!user || !user.two_factor_secret) {
+    return res.status(400).json({ error: 'Initialisation 2FA requise.' });
+  }
+
+  const isValid = authenticator.check(code, user.two_factor_secret);
+
+  if (!isValid) {
+    return res.status(401).json({ error: 'Code incorrect. Activation avortee.' });
+  }
+
+  db.prepare('UPDATE users SET two_factor_enabled = 1 WHERE id = ?')
+    .run(user.id);
+
+  return res.json({
+    success: true,
+    message: 'La 2FA est desormais activee sur votre compte.'
+  });
 });
 
 router.post('/refresh', (req, res) => {
