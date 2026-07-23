@@ -158,7 +158,22 @@ router.post('/refresh', (req, res) => {
     .prepare('SELECT * FROM refresh_tokens WHERE token = ?')
     .get(refreshToken);
 
-  if (!storedToken || new Date() > new Date(storedToken.expires_at)) {
+  if (!storedToken) {
+    const usedToken = db
+      .prepare('SELECT * FROM used_refresh_tokens WHERE token = ?')
+      .get(refreshToken);
+
+    if (usedToken && new Date() <= new Date(usedToken.expires_at)) {
+      db.prepare('DELETE FROM refresh_tokens WHERE user_id = ?').run(usedToken.user_id);
+      clearAuthCookies(res);
+      return res.status(401).json({ error: 'Rejeu detecte. Sessions revoquees.' });
+    }
+
+    return res.status(401).json({ error: 'Session expiree, reconnectez-vous' });
+  }
+
+  if (new Date() > new Date(storedToken.expires_at)) {
+    db.prepare('DELETE FROM refresh_tokens WHERE token = ?').run(refreshToken);
     return res.status(401).json({ error: 'Session expiree, reconnectez-vous' });
   }
 
@@ -170,7 +185,23 @@ router.post('/refresh', (req, res) => {
     return res.status(401).json({ error: 'Utilisateur introuvable' });
   }
 
+  const nextRefreshToken = crypto.randomBytes(40).toString('hex');
+  const expiresAt = new Date(Date.now() + REFRESH_TOKEN_MAX_AGE).toISOString();
+
+  const rotateRefreshToken = db.transaction(() => {
+    db.prepare(
+      'INSERT OR IGNORE INTO used_refresh_tokens (token, user_id, expires_at) VALUES (?, ?, ?)'
+    ).run(refreshToken, storedToken.user_id, storedToken.expires_at);
+    db.prepare('DELETE FROM refresh_tokens WHERE token = ?').run(refreshToken);
+    db.prepare(
+      'INSERT INTO refresh_tokens (token, user_id, expires_at) VALUES (?, ?, ?)'
+    ).run(nextRefreshToken, storedToken.user_id, expiresAt);
+  });
+
+  rotateRefreshToken();
+
   setAccessTokenCookie(res, user);
+  setRefreshTokenCookie(res, nextRefreshToken);
 
   return res.json({ message: "Jeton d'acces rafraichi." });
 });
