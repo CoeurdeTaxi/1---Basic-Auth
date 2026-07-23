@@ -120,6 +120,32 @@ button:disabled {
   font-weight: 700;
 }
 
+.auth-step {
+  display: grid;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.auth-step[hidden] {
+  display: none;
+}
+
+.qr-code {
+  width: min(100%, 220px);
+  border-radius: 6px;
+  background: #fff;
+}
+
+.backup-secret {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--text);
+  word-break: break-all;
+  background: #0b1020;
+}
+
 .bat-shell {
   width: min(100%, 960px);
   min-height: 100vh;

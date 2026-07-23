@@ -1,13 +1,18 @@
 const express = require('express');
 const bcrypt = require('bcrypt');
+const crypto = require('crypto');
 const { authenticator } = require('@otplib/preset-v11');
 const qrcode = require('qrcode');
 const db = require('../config/db');
 const checkJWT = require('../middlewares/authCheck');
 const {
+  REFRESH_TOKEN_MAX_AGE,
   clearAuthCookies,
   getCookieValue,
-  setAccessTokenCookie
+  setAccessTokenCookie,
+  setRefreshTokenCookie,
+  verifyAccessToken,
+  verifyFirstFactorToken
 } = require('../utils/tokens');
 
 const router = express.Router();
@@ -20,10 +25,60 @@ const normalizeTotpCode = code => (
     : ''
 );
 
-router.post('/setup-2fa', checkJWT, async (req, res) => {
+const getEnrollmentContext = req => {
+  const accessToken = getCookieValue(req, 'token');
+
+  if (accessToken) {
+    try {
+      const user = verifyAccessToken(accessToken);
+      return { id: user.id, source: 'access' };
+    } catch (err) {
+      return null;
+    }
+  }
+
+  const firstFactorToken = getCookieValue(req, 'firstFactorToken');
+
+  if (!firstFactorToken) {
+    return null;
+  }
+
+  try {
+    const user = verifyFirstFactorToken(firstFactorToken);
+
+    if (user.purpose !== 'setup-2fa') {
+      return null;
+    }
+
+    return { id: user.id, source: 'firstFactor' };
+  } catch (err) {
+    return null;
+  }
+};
+
+const issueAuthCookies = (res, user) => {
+  const refreshToken = crypto.randomBytes(40).toString('hex');
+  const expiresAt = new Date(Date.now() + REFRESH_TOKEN_MAX_AGE).toISOString();
+
+  db.prepare(
+    'INSERT INTO refresh_tokens (token, user_id, expires_at) VALUES (?, ?, ?)'
+  ).run(refreshToken, user.id, expiresAt);
+
+  clearAuthCookies(res);
+  setAccessTokenCookie(res, user);
+  setRefreshTokenCookie(res, refreshToken);
+};
+
+router.post('/setup-2fa', async (req, res) => {
+  const authContext = getEnrollmentContext(req);
+
+  if (!authContext) {
+    return res.status(401).json({ error: 'Premiere etape de connexion requise.' });
+  }
+
   const user = db
     .prepare('SELECT id, username, two_factor_enabled FROM users WHERE id = ?')
-    .get(req.user.id);
+    .get(authContext.id);
 
   if (!user) {
     return res.status(401).json({ error: 'Utilisateur introuvable' });
@@ -52,7 +107,13 @@ router.post('/setup-2fa', checkJWT, async (req, res) => {
   }
 });
 
-router.post('/confirm-2fa', checkJWT, (req, res) => {
+router.post('/confirm-2fa', (req, res) => {
+  const authContext = getEnrollmentContext(req);
+
+  if (!authContext) {
+    return res.status(401).json({ error: 'Premiere etape de connexion requise.' });
+  }
+
   const code = normalizeTotpCode(req.body && req.body.code);
 
   if (!totpCodeRegex.test(code)) {
@@ -60,8 +121,8 @@ router.post('/confirm-2fa', checkJWT, (req, res) => {
   }
 
   const user = db
-    .prepare('SELECT id, two_factor_secret FROM users WHERE id = ?')
-    .get(req.user.id);
+    .prepare('SELECT id, username, two_factor_secret FROM users WHERE id = ?')
+    .get(authContext.id);
 
   if (!user || !user.two_factor_secret) {
     return res.status(400).json({ error: 'Initialisation 2FA requise.' });
@@ -75,6 +136,10 @@ router.post('/confirm-2fa', checkJWT, (req, res) => {
 
   db.prepare('UPDATE users SET two_factor_enabled = 1 WHERE id = ?')
     .run(user.id);
+
+  if (authContext.source === 'firstFactor') {
+    issueAuthCookies(res, user);
+  }
 
   return res.json({
     success: true,

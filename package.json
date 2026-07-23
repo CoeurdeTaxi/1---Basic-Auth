@@ -5,7 +5,7 @@
   "main": "server.js",
   "scripts": {
     "start": "node --watch server.js",
-    "check": "node --check server.js && node --check config/db.js && node --check utils/tokens.js && node --check middlewares/authCheck.js && node --check routes/auth.js && node --check routes/apiAuth.js && node --check routes/twoFactor.js && node --check routes/batcomputer.js && node --check public/register.js && node --check public/bat-computer.js"
+    "check": "node --check server.js && node --check config/db.js && node --check utils/tokens.js && node --check middlewares/authCheck.js && node --check routes/auth.js && node --check routes/apiAuth.js && node --check routes/twoFactor.js && node --check routes/batcomputer.js && node --check public/register.js && node --check public/login.js && node --check public/bat-computer.js"
   },
   "keywords": [],
   "author": "",

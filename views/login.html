@@ -12,7 +12,7 @@
         <p class="eyebrow">Batcave Security</p>
         <h1 id="login-title">Connexion</h1>
 
-        <form class="auth-form" method="post" action="/auth/login">
+        <form class="auth-form" id="login-form" method="post" action="/auth/login">
           <label for="username">Nom d'utilisateur</label>
           <input
             type="text"
@@ -36,7 +36,41 @@
           <button type="submit">Entrer</button>
           <a href="/register.html">Creer un acces</a>
         </form>
+
+        <p id="login-message" class="form-message" aria-live="polite"></p>
+
+        <section id="verify-2fa-panel" class="auth-step" hidden>
+          <label for="code-2fa">Code 2FA</label>
+          <input
+            type="text"
+            id="code-2fa"
+            inputmode="numeric"
+            pattern="[0-9]{6}"
+            maxlength="6"
+            placeholder="000000"
+            autocomplete="one-time-code"
+          >
+          <button type="button" id="verify-2fa-button">Verifier le code</button>
+        </section>
+
+        <section id="setup-2fa-panel" class="auth-step" hidden>
+          <img id="qr-code" class="qr-code" alt="QR code 2FA" hidden>
+          <p id="backup-secret" class="backup-secret"></p>
+
+          <label for="setup-code">Premier code 2FA</label>
+          <input
+            type="text"
+            id="setup-code"
+            inputmode="numeric"
+            pattern="[0-9]{6}"
+            maxlength="6"
+            placeholder="000000"
+            autocomplete="one-time-code"
+          >
+          <button type="button" id="confirm-setup-button">Activer la 2FA</button>
+        </section>
       </section>
     </main>
+    <script src="/login.js"></script>
   </body>
 </html>
