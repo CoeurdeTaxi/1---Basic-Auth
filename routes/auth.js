@@ -5,6 +5,11 @@ const db = require('../config/db');
 
 const router = express.Router();
 
+const getRequestFingerprint = req => ({
+  ip: req.ip,
+  userAgent: req.headers['user-agent'] || ''
+});
+
 router.get('/login', (req, res) => {
   res.sendFile(path.join(__dirname, '..', 'views', 'login.html'));
 });
@@ -36,6 +41,7 @@ router.post('/login', async (req, res, next) => {
       id: user.id,
       username: user.username
     };
+    req.session.fingerprint = getRequestFingerprint(req);
 
     return req.session.save((saveErr) => {
       if (saveErr) {
