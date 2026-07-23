@@ -17,13 +17,5 @@
         <a href="/">Retour a l'accueil</a>
       </section>
     </main>
-    <script>
-      const params = new URLSearchParams(window.location.search);
-      const message = params.get('message');
-
-      if (message) {
-        document.getElementById('oauth-error-message').innerText = message;
-      }
-    </script>
   </body>
 </html>
