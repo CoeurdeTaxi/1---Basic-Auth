@@ -34,6 +34,9 @@ const checkAuth = async (req, res, next) => {
     }
 
     req.user = user;
+    db.prepare(
+      'INSERT INTO logs (username, path, method) VALUES (?, ?, ?)'
+    ).run(user.username, req.path, req.method);
     next();
   } else {
     return sendAuthRequired(res, 'Identifiants invalides');
