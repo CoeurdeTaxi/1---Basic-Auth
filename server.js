@@ -62,6 +62,13 @@ app.post('/api/reports', checkAuth, (req, res) => {
   });
 });
 
+app.get('/logout', (req, res) => {
+  res.setHeader('WWW-Authenticate', 'Basic realm="Logout"');
+  return res
+    .status(401)
+    .send("Deconnexion demandee. Fermez l'onglet ou reconnectez-vous avec d'autres identifiants.");
+});
+
 app.post('/register', async (req, res) => {
   const { username, password } = req.body;
   const trimmedUsername = typeof username === 'string' ? username.trim() : '';
