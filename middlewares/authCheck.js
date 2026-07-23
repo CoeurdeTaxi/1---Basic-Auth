@@ -1,3 +1,5 @@
+const logConnexion = require('../config/audit');
+
 const isAuthenticated = (req, res, next) => {
   const user = req.session && req.session.user;
 
@@ -15,6 +17,8 @@ const isAuthenticated = (req, res, next) => {
         || expectedFingerprint.userAgent !== currentFingerprint.userAgent
       )
     ) {
+      logConnexion(user.username, 'FRAUD', req);
+
       return req.session.destroy(() => {
         if (req.path.startsWith('/api/')) {
           return res.status(401).send('Session invalide');

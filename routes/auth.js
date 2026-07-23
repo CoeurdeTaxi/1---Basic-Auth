@@ -2,6 +2,7 @@ const express = require('express');
 const bcrypt = require('bcrypt');
 const path = require('path');
 const db = require('../config/db');
+const logConnexion = require('../config/audit');
 
 const router = express.Router();
 
@@ -42,6 +43,7 @@ router.post('/login', async (req, res, next) => {
       username: user.username
     };
     req.session.fingerprint = getRequestFingerprint(req);
+    logConnexion(user.username, 'LOGIN', req);
 
     return req.session.save((saveErr) => {
       if (saveErr) {
@@ -54,6 +56,12 @@ router.post('/login', async (req, res, next) => {
 });
 
 router.get('/logout', (req, res, next) => {
+  const user = req.session && req.session.user;
+
+  if (user) {
+    logConnexion(user.username, 'LOGOUT', req);
+  }
+
   const redirectToLogin = () => {
     res.clearCookie('bat_identity', {
       path: '/',
