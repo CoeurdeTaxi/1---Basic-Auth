@@ -1,7 +1,7 @@
 {
   "name": "batcave-security",
   "version": "1.0.0",
-  "description": "TP2 - Systeme de badges de la Batcave avec sessions.",
+  "description": "TP3 - Systeme de jetons JWT de la Batcave.",
   "main": "server.js",
   "scripts": {
     "start": "node --watch server.js",
