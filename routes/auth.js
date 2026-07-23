@@ -40,7 +40,8 @@ router.post('/login', async (req, res, next) => {
 
     req.session.user = {
       id: user.id,
-      username: user.username
+      username: user.username,
+      role: user.role
     };
     req.session.fingerprint = getRequestFingerprint(req);
     logConnexion(user.username, 'LOGIN', req);
@@ -102,12 +103,14 @@ router.post('/register', async (req, res) => {
   }
 
   const hash = await bcrypt.hash(password, 10);
+  const usersCount = db.prepare('SELECT COUNT(*) AS count FROM users').get().count;
+  const role = usersCount === 0 ? 'ADMIN' : 'USER';
 
   try {
     const insert = db.prepare(
-      'INSERT INTO users (username, password_hash) VALUES (?, ?)'
+      'INSERT INTO users (username, password_hash, role) VALUES (?, ?, ?)'
     );
-    insert.run(trimmedUsername, hash);
+    insert.run(trimmedUsername, hash, role);
     res.status(201).send('Utilisateur cree avec succes !');
   } catch (err) {
     if (err.code === 'SQLITE_CONSTRAINT_UNIQUE') {

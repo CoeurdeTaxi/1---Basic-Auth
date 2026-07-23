@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Audit des connexions</title>
+    <link rel="stylesheet" href="/styles.css">
+  </head>
+  <body>
+    <main class="bat-shell">
+      <section class="bat-header" aria-labelledby="audit-title">
+        <p class="eyebrow">Administration</p>
+        <h1 id="audit-title">Audit des connexions</h1>
+        <a href="/bat-computer">Retour au Bat-Ordinateur</a>
+      </section>
+
+      <section class="secrets-section">
+        <p id="logs-message" class="form-message" aria-live="polite">
+          Chargement de l'audit...
+        </p>
+        <div id="logs-grid" class="secrets-grid"></div>
+      </section>
+    </main>
+
+    <script>
+      const logsMessage = document.getElementById('logs-message');
+      const logsGrid = document.getElementById('logs-grid');
+
+      fetch('/api/admin/logs', { credentials: 'same-origin' })
+        .then(response => {
+          if (!response.ok) {
+            throw new Error('Audit indisponible');
+          }
+
+          return response.json();
+        })
+        .then(logs => {
+          logsGrid.innerText = '';
+          logsMessage.innerText = logs.length ? '' : 'Aucun log disponible.';
+
+          for (const log of logs) {
+            const card = document.createElement('article');
+            card.className = 'secret-card';
+
+            const title = document.createElement('h3');
+            title.innerText = `${log.action} - ${log.username}`;
+
+            const details = document.createElement('p');
+            details.innerText = `${log.created_at} | ${log.ip_address} | ${log.user_agent}`;
+
+            card.append(title, details);
+            logsGrid.appendChild(card);
+          }
+        })
+        .catch(() => {
+          logsMessage.style.color = 'red';
+          logsMessage.innerText = "Impossible de charger l'audit.";
+        });
+    </script>
+  </body>
+</html>
