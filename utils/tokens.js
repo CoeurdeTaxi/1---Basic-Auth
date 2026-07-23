@@ -11,7 +11,8 @@ const COOKIE_OPTIONS = {
 const createAccessToken = user => jwt.sign(
   {
     id: user.id,
-    username: user.username
+    username: user.username,
+    is2FAVerified: Boolean(user.is2FAVerified)
   },
   process.env.JWT_SECRET,
   { expiresIn: '15s' }
@@ -35,8 +36,11 @@ const getCookieValue = (req, name) => {
   return cookie.trim().slice(name.length + 1);
 };
 
-const setAccessTokenCookie = (res, user) => {
-  const token = createAccessToken(user);
+const setAccessTokenCookie = (res, user, is2FAVerified = false) => {
+  const token = createAccessToken({
+    ...user,
+    is2FAVerified
+  });
 
   res.cookie('token', token, {
     ...COOKIE_OPTIONS,

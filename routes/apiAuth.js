@@ -3,6 +3,7 @@ const bcrypt = require('bcrypt');
 const crypto = require('crypto');
 const db = require('../config/db');
 const checkJWT = require('../middlewares/authCheck');
+const require2FA = require('../middlewares/twoFactorCheck');
 const {
   REFRESH_TOKEN_MAX_AGE,
   clearAuthCookies,
@@ -13,6 +14,7 @@ const {
 
 const router = express.Router();
 const strongPasswordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z\d]).{12,}$/;
+const DEMO_2FA_CODE = '123456';
 
 router.post('/refresh', (req, res) => {
   const refreshToken = getCookieValue(req, 'refreshToken');
@@ -85,7 +87,22 @@ router.post('/logout', (req, res) => {
   return res.json({ message: 'Deconnexion et revocation reussies.' });
 });
 
-router.post('/change-password', checkJWT, async (req, res) => {
+router.post('/verify-2fa', checkJWT, (req, res) => {
+  const { code } = req.body || {};
+
+  if (code !== DEMO_2FA_CODE) {
+    return res.status(401).json({ error: 'Code 2FA invalide.' });
+  }
+
+  const token = setAccessTokenCookie(res, req.user, true);
+
+  return res.json({
+    message: 'Validation 2FA reussie.',
+    token
+  });
+});
+
+router.post('/change-password', checkJWT, require2FA, async (req, res) => {
   const { oldPassword, newPassword } = req.body || {};
 
   if (typeof oldPassword !== 'string' || typeof newPassword !== 'string') {
