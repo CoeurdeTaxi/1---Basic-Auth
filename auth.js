@@ -29,6 +29,10 @@ const checkAuth = async (req, res, next) => {
     .get(username);
 
   if (user && (await bcrypt.compare(password, user.password_hash))) {
+    if (user.role !== 'ADMIN') {
+      return res.status(403).send('Acces refuse');
+    }
+
     req.user = user;
     next();
   } else {

@@ -8,9 +8,19 @@ db.prepare(`
   CREATE TABLE IF NOT EXISTS users (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     username TEXT UNIQUE NOT NULL,
-    password_hash TEXT NOT NULL
+    password_hash TEXT NOT NULL,
+    role TEXT NOT NULL DEFAULT 'USER'
   )
 `).run();
+
+const userColumns = db
+  .prepare('PRAGMA table_info(users)')
+  .all()
+  .map(column => column.name);
+
+if (!userColumns.includes('role')) {
+  db.prepare("ALTER TABLE users ADD COLUMN role TEXT NOT NULL DEFAULT 'USER'").run();
+}
 
 db.prepare(`
   CREATE TABLE IF NOT EXISTS reports (
