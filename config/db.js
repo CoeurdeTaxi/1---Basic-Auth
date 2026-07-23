@@ -9,6 +9,7 @@ db.prepare(`
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     username TEXT UNIQUE NOT NULL,
     password_hash TEXT NOT NULL,
+    role TEXT NOT NULL DEFAULT 'USER',
     two_factor_secret TEXT,
     two_factor_enabled INTEGER NOT NULL DEFAULT 0
   )
@@ -23,10 +24,25 @@ if (!userColumns.includes('two_factor_secret')) {
   db.prepare('ALTER TABLE users ADD COLUMN two_factor_secret TEXT').run();
 }
 
+if (!userColumns.includes('role')) {
+  db.prepare("ALTER TABLE users ADD COLUMN role TEXT NOT NULL DEFAULT 'USER'").run();
+}
+
 if (!userColumns.includes('two_factor_enabled')) {
   db.prepare(
     'ALTER TABLE users ADD COLUMN two_factor_enabled INTEGER NOT NULL DEFAULT 0'
   ).run();
+}
+
+const firstUser = db
+  .prepare('SELECT id FROM users ORDER BY id LIMIT 1')
+  .get();
+const adminUser = db
+  .prepare("SELECT id FROM users WHERE role = 'ADMIN' LIMIT 1")
+  .get();
+
+if (firstUser && !adminUser) {
+  db.prepare("UPDATE users SET role = 'ADMIN' WHERE id = ?").run(firstUser.id);
 }
 
 db.prepare(`

@@ -1,4 +1,5 @@
 const jwt = require('jsonwebtoken');
+const { getUserScopes } = require('./scopes');
 
 const ACCESS_TOKEN_MAX_AGE = 15 * 60 * 1000;
 const FIRST_FACTOR_TOKEN_MAX_AGE = 5 * 60 * 1000;
@@ -13,7 +14,9 @@ const COOKIE_OPTIONS = {
 const createAccessToken = user => jwt.sign(
   {
     id: user.id,
-    username: user.username
+    username: user.username,
+    role: user.role || 'USER',
+    scopes: getUserScopes(user)
   },
   process.env.JWT_SECRET,
   { expiresIn: '15m' }

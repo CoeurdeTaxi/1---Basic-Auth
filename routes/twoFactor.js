@@ -55,7 +55,7 @@ router.post('/api/verify-2fa', (req, res) => {
 
   const user = db
     .prepare(
-      'SELECT id, username, two_factor_secret, two_factor_enabled FROM users WHERE id = ?'
+      'SELECT id, username, role, two_factor_secret, two_factor_enabled FROM users WHERE id = ?'
     )
     .get(firstFactor.id);
 

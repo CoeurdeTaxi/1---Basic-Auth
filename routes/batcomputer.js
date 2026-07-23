@@ -1,15 +1,16 @@
 const express = require('express');
 const path = require('path');
 const checkJWT = require('../middlewares/authCheck');
+const checkScope = require('../middlewares/scopeCheck');
 const db = require('../config/db');
 
 const router = express.Router();
 
-router.get('/bat-computer', checkJWT, (req, res) => {
+router.get('/bat-computer', checkJWT, checkScope('computers:read'), (req, res) => {
   res.sendFile(path.join(__dirname, '..', 'views', 'bat-computer.html'));
 });
 
-router.get('/api/secrets', checkJWT, (req, res) => {
+router.get('/api/secrets', checkJWT, checkScope('armory:weapons'), (req, res) => {
   res.json([
     {
       name: 'Batarang',
@@ -29,14 +30,16 @@ router.get('/api/secrets', checkJWT, (req, res) => {
   ]);
 });
 
-router.get('/api/me', checkJWT, (req, res) => {
+router.get('/api/me', checkJWT, checkScope('computers:read'), (req, res) => {
   res.json({
     id: req.user.id,
-    username: req.user.username
+    username: req.user.username,
+    role: req.user.role,
+    scopes: req.user.scopes || []
   });
 });
 
-router.post('/api/reports', checkJWT, (req, res) => {
+router.post('/api/reports', checkJWT, checkScope('computers:admin'), (req, res) => {
   const content = typeof req.body.content === 'string'
     ? req.body.content.trim()
     : '';

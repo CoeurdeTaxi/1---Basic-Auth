@@ -77,7 +77,7 @@ router.post('/setup-2fa', async (req, res) => {
   }
 
   const user = db
-    .prepare('SELECT id, username, two_factor_enabled FROM users WHERE id = ?')
+    .prepare('SELECT id, username, role, two_factor_enabled FROM users WHERE id = ?')
     .get(authContext.id);
 
   if (!user) {
@@ -121,7 +121,7 @@ router.post('/confirm-2fa', (req, res) => {
   }
 
   const user = db
-    .prepare('SELECT id, username, two_factor_secret FROM users WHERE id = ?')
+    .prepare('SELECT id, username, role, two_factor_secret FROM users WHERE id = ?')
     .get(authContext.id);
 
   if (!user || !user.two_factor_secret) {
@@ -178,7 +178,7 @@ router.post('/refresh', (req, res) => {
   }
 
   const user = db
-    .prepare('SELECT id, username FROM users WHERE id = ?')
+    .prepare('SELECT id, username, role FROM users WHERE id = ?')
     .get(storedToken.user_id);
 
   if (!user) {
