@@ -10,6 +10,10 @@ db.prepare(`
     username TEXT UNIQUE NOT NULL,
     password_hash TEXT NOT NULL,
     role TEXT NOT NULL DEFAULT 'USER',
+    provider TEXT NOT NULL DEFAULT 'local',
+    provider_id TEXT,
+    email TEXT,
+    display_name TEXT,
     two_factor_secret TEXT,
     two_factor_enabled INTEGER NOT NULL DEFAULT 0
   )
@@ -22,6 +26,22 @@ const userColumns = db
 
 if (!userColumns.includes('two_factor_secret')) {
   db.prepare('ALTER TABLE users ADD COLUMN two_factor_secret TEXT').run();
+}
+
+if (!userColumns.includes('provider')) {
+  db.prepare("ALTER TABLE users ADD COLUMN provider TEXT NOT NULL DEFAULT 'local'").run();
+}
+
+if (!userColumns.includes('provider_id')) {
+  db.prepare('ALTER TABLE users ADD COLUMN provider_id TEXT').run();
+}
+
+if (!userColumns.includes('email')) {
+  db.prepare('ALTER TABLE users ADD COLUMN email TEXT').run();
+}
+
+if (!userColumns.includes('display_name')) {
+  db.prepare('ALTER TABLE users ADD COLUMN display_name TEXT').run();
 }
 
 if (!userColumns.includes('role')) {
@@ -44,6 +64,20 @@ const adminUser = db
 if (firstUser && !adminUser) {
   db.prepare("UPDATE users SET role = 'ADMIN' WHERE id = ?").run(firstUser.id);
 }
+
+db.prepare(`
+  CREATE UNIQUE INDEX IF NOT EXISTS idx_users_provider_account
+  ON users(provider, provider_id)
+`).run();
+
+db.prepare(`
+  CREATE TABLE IF NOT EXISTS oauth_sessions (
+    state TEXT PRIMARY KEY,
+    provider TEXT NOT NULL,
+    code_verifier TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+  )
+`).run();
 
 db.prepare(`
   CREATE TABLE IF NOT EXISTS refresh_tokens (

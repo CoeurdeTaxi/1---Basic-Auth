@@ -6,6 +6,7 @@ HANDOFF.md
 *.md
 !CIRCUIT_TEST_TP3.md
 .env
+tmp/
 
 # Local IDE metadata.
 .idea/
